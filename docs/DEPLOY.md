@@ -3,7 +3,20 @@
 ## Prerequisites
 
 - A VPS with docker + docker compose plugin installed.
-- Two DNS A records pointing at the VPS IP: `{DOMAIN}` and `livekit.{DOMAIN}`.
+- DNS A records pointing at the VPS IP: `{DOMAIN}` and `livekit.{DOMAIN}`.
+  Serving the same instance under a **second domain** too (e.g. `chat.zabastx.pro`
+  alongside `chat.zabastx.ru`): set `DOMAIN_EXTRA` in `.env` to that name and
+  `LIVEKIT_DOMAIN_EXTRA` to its signaling name (e.g. `livekit.chat.zabastx.pro`), and add the
+  same two records for it (`{DOMAIN_EXTRA}` + `livekit.{DOMAIN_EXTRA}` → VPS IP). Caddy
+  then serves both names from this one instance — same site, same Postgres, same rooms —
+  and fetches a Let's Encrypt certificate for each name. Empty values keep single-name
+  behaviour. No redirect is configured: each domain works on its own, and a session cookie
+  is host-scoped, so logging in on one domain does not sign you in on the other (same
+  `NUXT_APP_SECRET` works for both).
+- `livekit.{DOMAIN}` — the browser signaling URL. From either site the same
+  `NUXT_PUBLIC_LIVEKIT_URL` works (a WebSocket is not same-origin restricted and media goes
+  straight to the VPS IP); the `livekit.` name of the second domain is served too, so either
+  signaling name resolves from either site.
 - S3-compatible bucket credentials from your hosting provider.
 
 ## Firewall
@@ -26,11 +39,11 @@ Do **not** expose 3000 or 7880 — they are loopback/proxied only.
 ```bash
 git clone <repo> voice-chat && cd voice-chat
 cp .env.example .env
-nano .env               # fill in DOMAIN, secrets (openssl rand -hex 32), S3 credentials
+nano .env               # fill in DOMAIN (and DOMAIN_EXTRA for a second domain), secrets (openssl rand -hex 32), S3 credentials
 docker compose up -d --build
 ```
 
-Open `https://{DOMAIN}` — the **first registered account becomes the admin**
+Open `https://{DOMAIN}` (or `https://{DOMAIN_EXTRA}`) — the **first registered account becomes the admin**
 (seeds #general + a voice channel). Invite friends via the admin panel
 (gear icon → «Приглашения»); each link works once.
 
@@ -106,9 +119,10 @@ Or, if you only need to fix one account without re-importing:
 
 | Symptom                                            | Check                                                                                                      |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Certificates not issued                            | Both DNS records resolve to the VPS; ports 80/443 open                                                     |
+| Certificates not issued                            | All DNS records (both names per domain, and both domains if DOMAIN_EXTRA is set) resolve to the VPS; ports 80/443 open |
 | Chat works, voice does not connect                 | UDP 50000–50100, UDP 3478 (TURN) and TCP 7881 open in the VPS firewall _and_ the provider's panel firewall |
 | Voice roster (sidebar) stays empty while in a call | `docker compose logs livekit` — webhooks must show `sent webhook`, targeting `127.0.0.1:3000`              |
+| One domain works, the other does not               | `DOMAIN_EXTRA` set in `.env` **and** passed to the caddy service (compose.yaml); `docker compose config` shows it; DNS A records for the extra name resolve to the VPS; Caddy logs show a certificate being obtained for it |
 | Files fail to upload                               | S3 env vars in `.env`; bucket must exist; `docker compose logs app`                                        |
 
 ## Architecture notes

@@ -1,7 +1,8 @@
 # Progress & Plan
 
 Status of the personal Discord clone (Nuxt 4 + @nuxt/ui). Plan approved via grilling session,
-built end-to-end, live on the VPS.
+built end-to-end, live on the VPS (`chat.zabastx.ru`; a second name, `chat.zabastx.pro`, is
+supported in repo config since 2026-09-14 — DNS + `.env` `DOMAIN_EXTRA` + redeploy still owed on the VPS).
 
 This file is the index and the to-do list; the detail lives in `docs/progress/`. **Keep all of it
 in sync with reality as part of the same change** — a stale progress doc is a bug.
@@ -146,3 +147,11 @@ Related, outside this folder: [GOTCHAS.md](GOTCHAS.md) (traps that already cost 
     requires. One code item is deliberately reserved, not built: no Desktop Release reads
     `X-Desktop-Minimum-Version` yet, so a mandatory security/incompatibility update is advertised but
     not enforced.
+11. **Serve the same instance on a second domain** (`chat.zabastx.pro`) — repo side done 2026-09-14:
+    `deploy/Caddyfile` + `compose.yaml` accept optional `DOMAIN_EXTRA` / `LIVEKIT_DOMAIN_EXTRA`
+    (`caddy validate` on the real file passes empty and with both names — checked via the caddy:2
+    image; `caddy adapt` shows exactly the four hostnames), `.env.example` documents the four DNS
+    A records, `docs/DEPLOY.md` covers the flow. Still owed on the VPS: DNS for
+    `chat.zabastx.pro` + `livekit.chat.zabastx.pro`, both vars in the VPS `.env`,
+    `docker compose up -d --build caddy`, then confirm cert issuance, login and a voice call on
+    `https://chat.zabastx.pro`; record the result in [progress/verification.md](progress/verification.md).

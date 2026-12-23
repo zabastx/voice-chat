@@ -1,5 +1,9 @@
-# Main app — automatic HTTPS via Let's Encrypt
-{$DOMAIN} {
+# Main app — automatic HTTPS via Let's Encrypt. {$DOMAIN_EXTRA} is optional: leave it
+# empty in .env and this block serves exactly one name, as before. Set it to a second
+# domain (e.g. chat.zabastx.pro) and Caddy serves both names from this one instance
+# (same site, same Postgres) and fetches a certificate for each. The second domain's
+# signaling name goes verbatim into {$LIVEKIT_DOMAIN_EXTRA} in the block below.
+{$DOMAIN} {$DOMAIN_EXTRA} {
 	# uploads are capped at 25 MB app-side, but that check reads the body into
 	# RAM first — cut oversized requests off at the proxy
 	request_body {
@@ -35,7 +39,10 @@
 	}
 }
 
-# LiveKit signaling (WebSocket) — RTC media itself flows directly over UDP/TCP
-livekit.{$DOMAIN} {
+# LiveKit signaling (WebSocket) — RTC media itself flows directly over UDP/TCP.
+# livekit.{DOMAIN} is always served; the optional second name is a full hostname
+# (LIVEKIT_DOMAIN_EXTRA=livekit.chat.zabastx.pro). Both tokens tolerate an empty
+# value, so a single-name setup validates exactly as before.
+livekit.{$DOMAIN} {$LIVEKIT_DOMAIN_EXTRA} {
 	reverse_proxy host.docker.internal:7880
 }

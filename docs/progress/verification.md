@@ -4,6 +4,35 @@ Evidence for the ✅ rows in [features.md](features.md): what was actually drive
 it proved. The last section lists what is still **not** verified. Part of
 [PROGRESS.md](../PROGRESS.md).
 
+## Second domain support (2026-09-14)
+
+What changed: the deploy stack can serve the same instance under an optional second name
+(`DOMAIN_EXTRA`, e.g. `chat.zabastx.pro`) with no app-code change.
+
+- `deploy/Caddyfile`: the app block (`{$DOMAIN} {$DOMAIN_EXTRA}`) and the LiveKit block
+  (`livekit.{$DOMAIN} {$LIVEKIT_DOMAIN_EXTRA}`) — `caddy validate` (caddy:2 docker) on the
+  real file passes with `DOMAIN_EXTRA`/`LIVEKIT_DOMAIN_EXTRA` empty (single-name behaviour
+  unchanged) and with both names set; `caddy adapt` shows exactly the four hostnames
+  (chat.zabastx.ru, chat.zabastx.pro, livekit.chat.zabastx.ru, livekit.chat.zabastx.pro).
+- `compose.yaml`: the caddy service gets `DOMAIN_EXTRA: ${DOMAIN_EXTRA}` and
+  `LIVEKIT_DOMAIN_EXTRA: ${LIVEKIT_DOMAIN_EXTRA}`.
+- `.env.example`: `DOMAIN_EXTRA=` + `LIVEKIT_DOMAIN_EXTRA=` added; the `DOMAIN` comment now
+  lists the four DNS A records.
+- `docs/DEPLOY.md`: prerequisites (DNS, the two vars, per-domain cookies, single
+  `NUXT_PUBLIC_LIVEKIT_URL` serving both sites), first-deploy line, and a troubleshooting
+  row for "one domain works, the other does not".
+
+Why it is enough: the app is host-agnostic — no `siteUrl` anywhere, invite links build from
+`location.origin` client-side, no origin/host checks in server routes (grep-confirmed), session
+cookies are host-scoped (nuxt-auth-utils writes no Domain attribute), the LiveKit webhook is HMAC
+over the body (host-independent), and the single `NUXT_PUBLIC_LIVEKIT_URL` serves both sites
+because a browser WebSocket is not same-origin restricted and RTC media goes to the VPS IP
+(`livekit.` DNS for the second name is served too, so either signaling name works from either site).
+
+Not verified (needs the VPS + DNS): cert issuance for the .pro names, login, roster, a voice call
+on `chat.zabastx.pro`. The desktop client's trusted production origin (`scripts/desktop.ts`,
+`env.DOMAIN`) is a separate single-origin concern — not changed here.
+
 ## v0.27.0 — Desktop Download
 
 - `bun run test`: five new scenarios in [desktop-update.test.ts](../../test/desktop-update.test.ts) —
@@ -511,7 +540,7 @@ and a native failure not escaping into the Web Release.
 Also verified in the real client:
 
 - The remote page sees a frozen `{desktopVersion: '0.1.0-alpha.1', bridgeVersion: 1, capabilities:
-['voice-lifecycle']}` with exactly one callable operation, `setVoiceActive`.
+  ['voice-lifecycle']}` with exactly one callable operation, `setVoiceActive`.
 - The bundled error screen, reached through a later failed navigation, has no `voiceChatDesktop` at
   all — the injection script is gated on the trusted origin.
 - `__TAURI_INTERNALS__` and `__TAURI_EVENT_PLUGIN_INTERNALS__` do exist on the remote page, but
@@ -519,7 +548,7 @@ Also verified in the real client:
   command is reachable. `location.href = 'voicechat://exit'` from the remote document was still
   refused by the shell's own guard.
 - `setVoiceActive(true)` reached the shell: the identifier-scoped log recorded `voice channel
-active`, then `voice channel idle` on the transition back.
+  active`, then `voice channel idle` on the transition back.
 - Four forged navigations written by the page itself, skipping the injected descriptor, produced
   exactly one `native bridge message rejected` line and no state change, and did not replace the
   document. They include the shape an embed can reach — the right operation and value, without the

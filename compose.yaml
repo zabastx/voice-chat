@@ -41,6 +41,8 @@ services:
       - '443:443/udp'
     environment:
       DOMAIN: ${DOMAIN}
+      DOMAIN_EXTRA: ${DOMAIN_EXTRA}
+      LIVEKIT_DOMAIN_EXTRA: ${LIVEKIT_DOMAIN_EXTRA}
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     volumes:
