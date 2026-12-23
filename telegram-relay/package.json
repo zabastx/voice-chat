@@ -11,6 +11,6 @@
 		"start": "bun .output/server/index.mjs"
 	},
 	"devDependencies": {
-		"nitropack": "^2.10.4"
+		"nitropack": "^2.13.5"
 	}
 }
