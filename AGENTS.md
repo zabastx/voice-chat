@@ -21,7 +21,7 @@ the same change — a stale progress doc is a bug.
 
 ```bash
 bun install
-# .env needs at least NUXT_SESSION_PASSWORD; S3_* vars enable uploads (see .env.example)
+# .env needs at least NUXT_APP_SECRET; S3_* vars enable uploads (see .env.example)
 bun run dev            # http://localhost:3000 — FIRST registered account becomes admin
 ```
 

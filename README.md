@@ -10,7 +10,7 @@ Nuxt 4 + @nuxt/ui, LiveKit (SFU), Postgres 18 (Drizzle), файлы в S3-сов
 
 ```bash
 bun install
-cp .env.example .env   # for dev only NUXT_SESSION_PASSWORD is required; S3 vars enable uploads
+cp .env.example .env   # for dev only NUXT_APP_SECRET is required; S3 vars enable uploads
 
 # Postgres (database) + LiveKit (voice) + MinIO (attachments) — the dev server runs
 # on the host (Node), these containers only provide the supporting services:
