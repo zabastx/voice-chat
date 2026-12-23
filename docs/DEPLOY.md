@@ -117,13 +117,13 @@ Or, if you only need to fix one account without re-importing:
 
 ## Troubleshooting
 
-| Symptom                                            | Check                                                                                                      |
-| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Certificates not issued                            | All DNS records (both names per domain, and both domains if DOMAIN_EXTRA is set) resolve to the VPS; ports 80/443 open |
-| Chat works, voice does not connect                 | UDP 50000–50100, UDP 3478 (TURN) and TCP 7881 open in the VPS firewall _and_ the provider's panel firewall |
-| Voice roster (sidebar) stays empty while in a call | `docker compose logs livekit` — webhooks must show `sent webhook`, targeting `127.0.0.1:3000`              |
+| Symptom                                            | Check                                                                                                                                                                                                                       |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Certificates not issued                            | All DNS records (both names per domain, and both domains if DOMAIN_EXTRA is set) resolve to the VPS; ports 80/443 open                                                                                                      |
+| Chat works, voice does not connect                 | UDP 50000–50100, UDP 3478 (TURN) and TCP 7881 open in the VPS firewall _and_ the provider's panel firewall                                                                                                                  |
+| Voice roster (sidebar) stays empty while in a call | `docker compose logs livekit` — webhooks must show `sent webhook`, targeting `127.0.0.1:3000`                                                                                                                               |
 | One domain works, the other does not               | `DOMAIN_EXTRA` set in `.env` **and** passed to the caddy service (compose.yaml); `docker compose config` shows it; DNS A records for the extra name resolve to the VPS; Caddy logs show a certificate being obtained for it |
-| Files fail to upload                               | S3 env vars in `.env`; bucket must exist; `docker compose logs app`                                        |
+| Files fail to upload                               | S3 env vars in `.env`; bucket must exist; `docker compose logs app`                                                                                                                                                         |
 
 ## Architecture notes
 
