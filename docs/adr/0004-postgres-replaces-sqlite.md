@@ -23,7 +23,7 @@ decision and is expensive to undo (data cutover, schema dialect, deploy topology
 2. **Postgres with `bun:sql` in prod + `postgres` in dev** — keeps a zero-dependency prod
    client but preserves the dual-driver fork forever. Re-tested the underlying constraint
    first: Bun 1.3.14 + Nuxt 4.4.8 still drops `/_ws` WebSocket upgrades under `bun --bun
-nuxt dev`, so dev cannot move to Bun and the fork would be permanent. Rejected.
+   nuxt dev`, so dev cannot move to Bun and the fork would be permanent. Rejected.
 3. **Postgres with postgres.js everywhere** — one driver (`postgres` npm package) on both
    Node dev and Bun prod, one Drizzle flavour, deletes the runtime fork. Chosen.
 

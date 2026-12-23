@@ -421,14 +421,14 @@ every layer names Telegram.
    `telegram_notifications_enabled`, `telegram_link_token`, `telegram_link_token_expires_at` on
    `members` (`server/db/schema.ts:34-38`) doubling into `vk_*` is the wrong answer twice over.
    Replace with `member_notification_links(id, member_id, transport, external_id,
-notifications_enabled, link_token, link_token_expires_at)`, unique on `(member_id, transport)`
+   notifications_enabled, link_token, link_token_expires_at)`, unique on `(member_id, transport)`
    and on `(transport, link_token)`. Migration backfills one row per linked member.
 
 3. **The mapping table needs a second id column, so it is not a rename.**
    `telegram_notifications` keys on `(chat_id, telegram_message_id)`. VK has two id spaces and the
    docs do not say which one comes back on a reply (§3), so the generalized
    `notification_deliveries(id, transport, member_id, peer, external_message_id,
-external_conversation_message_id, channel_id, created_at)` must let a lookup match _either_.
+   external_conversation_message_id, channel_id, created_at)` must let a lookup match _either_.
    Keep the unique index per `(transport, peer, external_message_id)`. The 7-day sweep in
    `server/plugins/telegram.ts` generalizes as-is.
 
@@ -438,7 +438,7 @@ external_conversation_message_id, channel_id, created_at)` must let a lookup mat
 5. **`memberDto` gains a sibling field.** `server/utils/members.ts:20` derives
    `telegramNotifications`; `server/utils/dm.ts:58` selects the column for `DmConversationDto`.
    Either add `vkNotifications: boolean` or, better, a `notifications: { telegram: boolean; vk:
-boolean }` object — the second is a breaking DTO change but stops this recurring. Every
+   boolean }` object — the second is a breaking DTO change but stops this recurring. Every
    `member.updated` broadcast site in the VK code path has to fire the same way the Telegram ones do
    (link, unlink, toggle, auto-unlink).
 

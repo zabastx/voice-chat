@@ -21,7 +21,7 @@ credential. [adr/0002](0002-db-checked-role-guards.md) is built on exactly that 
 re-reads the role from the DB on every privileged request precisely because the cookie cannot be
 rewritten or taken back. Stretching the cookie's life from "until you close the browser" to 400 days
 stretches that hole to the same length. A lost phone, a shared laptop, or a member leaving the group
-would each have had no remedy short of rotating `NUXT_SESSION_PASSWORD`, which signs out everybody.
+would each have had no remedy short of rotating `NUXT_APP_SECRET`, which signs out everybody.
 Changing a password — the instinctive response to "someone knows my password" — would not have ended
 a single session opened with the old one.
 
