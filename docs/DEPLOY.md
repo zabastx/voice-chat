@@ -3,20 +3,16 @@
 ## Prerequisites
 
 - A VPS with docker + docker compose plugin installed.
-- DNS A records pointing at the VPS IP: `{DOMAIN}` and `livekit.{DOMAIN}`.
-  Serving the same instance under a **second domain** too (e.g. `chat.zabastx.pro`
-  alongside `chat.zabastx.ru`): set `DOMAIN_EXTRA` in `.env` to that name and
-  `LIVEKIT_DOMAIN_EXTRA` to its signaling name (e.g. `livekit.chat.zabastx.pro`), and add the
-  same two records for it (`{DOMAIN_EXTRA}` + `livekit.{DOMAIN_EXTRA}` → VPS IP). Caddy
-  then serves both names from this one instance — same site, same Postgres, same rooms —
-  and fetches a Let's Encrypt certificate for each name. Empty values keep single-name
-  behaviour. No redirect is configured: each domain works on its own, and a session cookie
-  is host-scoped, so logging in on one domain does not sign you in on the other (same
-  `NUXT_APP_SECRET` works for both).
-- `livekit.{DOMAIN}` — the browser signaling URL. From either site the same
-  `NUXT_PUBLIC_LIVEKIT_URL` works (a WebSocket is not same-origin restricted and media goes
-  straight to the VPS IP); the `livekit.` name of the second domain is served too, so either
-  signaling name resolves from either site.
+- DNS A records pointing at the VPS IP: `{DOMAIN}` and `livekit.{DOMAIN}` (the `.ru`
+  signaling name — kept served as a fallback).
+  LiveKit signaling **moved to the `.pro` name** (2026-09-14): the browser URL is
+  `NUXT_PUBLIC_LIVEKIT_URL=wss://livekit.chat.zabastx.pro` (set in the VPS `.env`),
+  and that exact host must be served by Caddy — `LIVEKIT_DOMAIN_EXTRA=livekit.chat.zabastx.pro`
+  in the VPS `.env` — plus a DNS A record `livekit.chat.zabastx.pro` → VPS IP. It is
+  standalone: `DOMAIN_EXTRA` is only needed when the _app_ itself should also answer on
+  `chat.zabastx.pro`. Empty `LIVEKIT_DOMAIN_EXTRA` keeps single-name behaviour; a URL
+  pointing at an unserved name fails the WebSocket loudly instead of falling back.
+- S3-compatible bucket credentials from your hosting provider.
 - S3-compatible bucket credentials from your hosting provider.
 
 ## Firewall
@@ -117,13 +113,14 @@ Or, if you only need to fix one account without re-importing:
 
 ## Troubleshooting
 
-| Symptom                                            | Check                                                                                                                                                                                                                       |
-| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Certificates not issued                            | All DNS records (both names per domain, and both domains if DOMAIN_EXTRA is set) resolve to the VPS; ports 80/443 open                                                                                                      |
-| Chat works, voice does not connect                 | UDP 50000–50100, UDP 3478 (TURN) and TCP 7881 open in the VPS firewall _and_ the provider's panel firewall                                                                                                                  |
-| Voice roster (sidebar) stays empty while in a call | `docker compose logs livekit` — webhooks must show `sent webhook`, targeting `127.0.0.1:3000`                                                                                                                               |
-| One domain works, the other does not               | `DOMAIN_EXTRA` set in `.env` **and** passed to the caddy service (compose.yaml); `docker compose config` shows it; DNS A records for the extra name resolve to the VPS; Caddy logs show a certificate being obtained for it |
-| Files fail to upload                               | S3 env vars in `.env`; bucket must exist; `docker compose logs app`                                                                                                                                                         |
+| Symptom                                                           | Check                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Certificates not issued                                           | All DNS records (both names per domain, and both domains if DOMAIN_EXTRA is set) resolve to the VPS; ports 80/443 open                                                                                                                                                                          |
+| Chat works, voice does not connect                                | UDP 50000–50100, UDP 3478 (TURN) and TCP 7881 open in the VPS firewall _and_ the provider's panel firewall                                                                                                                                                                                      |
+| Voice roster (sidebar) stays empty while in a call                | `docker compose logs livekit` — webhooks must show `sent webhook`, targeting `127.0.0.1:3000`                                                                                                                                                                                                   |
+| One domain works, the other does not                              | `DOMAIN_EXTRA` set in `.env` **and** passed to the caddy service (compose.yaml); `docker compose config` shows it; DNS A records for the extra name resolve to the VPS; Caddy logs show a certificate being obtained for it                                                                     |
+| WS connect to livekit fails fast / no cert for the signaling name | `NUXT_PUBLIC_LIVEKIT_URL` host === `LIVEKIT_DOMAIN_EXTRA` in the VPS `.env` (Caddy only serves that name when the var is set); DNS A record `livekit.chat.zabastx.pro` → VPS IP; `docker compose config` shows the var reaching caddy; `docker compose logs caddy` shows a cert obtained for it |
+| Files fail to upload                                              | S3 env vars in `.env`; bucket must exist; `docker compose logs app`                                                                                                                                                                                                                             |
 
 ## Architecture notes
 

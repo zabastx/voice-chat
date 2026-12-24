@@ -40,9 +40,12 @@
 }
 
 # LiveKit signaling (WebSocket) — RTC media itself flows directly over UDP/TCP.
-# livekit.{DOMAIN} is always served; the optional second name is a full hostname
-# (LIVEKIT_DOMAIN_EXTRA=livekit.chat.zabastx.pro). Both tokens tolerate an empty
-# value, so a single-name setup validates exactly as before.
+# livekit.{DOMAIN} stays served as a fallback. {$LIVEKIT_DOMAIN_EXTRA} is the
+# PRIMARY signaling name — the host of NUXT_PUBLIC_LIVEKIT_URL (default
+# livekit.chat.example.pro / on the VPS livekit.chat.zabastx.pro). It must have a
+# DNS A record to the VPS IP, otherwise browsers fail the WS connect loudly instead
+# of silently using the .ru name. Both tokens tolerate an empty value, so a
+# single-name setup validates exactly as before.
 livekit.{$DOMAIN} {$LIVEKIT_DOMAIN_EXTRA} {
 	reverse_proxy host.docker.internal:7880
 }

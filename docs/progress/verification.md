@@ -22,16 +22,30 @@ What changed: the deploy stack can serve the same instance under an optional sec
   `NUXT_PUBLIC_LIVEKIT_URL` serving both sites), first-deploy line, and a troubleshooting
   row for "one domain works, the other does not".
 
-Why it is enough: the app is host-agnostic — no `siteUrl` anywhere, invite links build from
-`location.origin` client-side, no origin/host checks in server routes (grep-confirmed), session
-cookies are host-scoped (nuxt-auth-utils writes no Domain attribute), the LiveKit webhook is HMAC
-over the body (host-independent), and the single `NUXT_PUBLIC_LIVEKIT_URL` serves both sites
-because a browser WebSocket is not same-origin restricted and RTC media goes to the VPS IP
-(`livekit.` DNS for the second name is served too, so either signaling name works from either site).
+## LiveKit signaling primary moved to the .pro name (2026-09-14)
 
-Not verified (needs the VPS + DNS): cert issuance for the .pro names, login, roster, a voice call
-on `chat.zabastx.pro`. The desktop client's trusted production origin (`scripts/desktop.ts`,
-`env.DOMAIN`) is a separate single-origin concern — not changed here.
+What changed: the browser signaling URL no longer points at `livekit.chat.zabastx.ru` —
+`NUXT_PUBLIC_LIVEKIT_URL` now defaults to `wss://livekit.chat.example.pro` (VPS value:
+`wss://livekit.chat.zabastx.pro`), and the `.pro` signaling name is the primary one.
+
+- `.env.example`: `NUXT_PUBLIC_LIVEKIT_URL` default + comment updated; `LIVEKIT_DOMAIN_EXTRA`
+  ships pre-filled with `livekit.chat.example.pro` (illustrative; real VPS value
+  `livekit.chat.zabastx.pro`) so Caddy serves the exact host the URL names.
+- `deploy/Caddyfile`: livekit block comment marks `{$LIVEKIT_DOMAIN_EXTRA}` as the primary
+  signaling name (the `.ru` `livekit.` name stays served as a fallback).
+- `docs/DEPLOY.md`: prerequisites bullet — `LIVEKIT_DOMAIN_EXTRA` is standalone (needed
+  whenever the URL points at the .pro name, even if the app itself stays single-domain on
+  `.ru`); the WS-failure row distinguishes "URL host not served / no DNS / no cert".
+
+Why it is enough: the URL host and the Caddy-served name are the same string by construction
+(one var, `LIVEKIT_DOMAIN_EXTRA`, drives both); a mismatch fails loudly (WS connect error)
+instead of silently falling back to the `.ru` name. No app-code change — `runtimeConfig.public.livekitUrl`
+reads the env var (verified: no code constructs the signaling URL; `scripts/desktop.ts`
+`VOICECHAT_DESKTOP_PRODUCTION_ORIGIN` is the app origin, unrelated).
+
+Not verified (needs the VPS + DNS): cert issuance for `livekit.chat.zabastx.pro`, a WS
+connect from a real browser on `chat.zabastx.pro`, and a voice call after the
+`docker compose up -d caddy` with the new `.env` values.
 
 ## v0.27.0 — Desktop Download
 

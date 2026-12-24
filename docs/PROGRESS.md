@@ -151,7 +151,11 @@ Related, outside this folder: [GOTCHAS.md](GOTCHAS.md) (traps that already cost 
     `deploy/Caddyfile` + `compose.yaml` accept optional `DOMAIN_EXTRA` / `LIVEKIT_DOMAIN_EXTRA`
     (`caddy validate` on the real file passes empty and with both names — checked via the caddy:2
     image; `caddy adapt` shows exactly the four hostnames), `.env.example` documents the four DNS
-    A records, `docs/DEPLOY.md` covers the flow. Still owed on the VPS: DNS for
-    `chat.zabastx.pro` + `livekit.chat.zabastx.pro`, both vars in the VPS `.env`,
-    `docker compose up -d --build caddy`, then confirm cert issuance, login and a voice call on
-    `https://chat.zabastx.pro`; record the result in [progress/verification.md](progress/verification.md).
+    A records, `docs/DEPLOY.md` covers the flow. **LiveKit signaling primary is the .pro name**:
+    `NUXT_PUBLIC_LIVEKIT_URL` now defaults to `wss://livekit.chat.example.pro` (VPS value
+    `wss://livekit.chat.zabastx.pro`) and Caddy serves that host via the standalone `LIVEKIT_DOMAIN_EXTRA`
+    (DNS `livekit.chat.zabastx.pro` required; the `.ru` name stays a served fallback). Still owed on
+    the VPS: DNS for `chat.zabastx.pro` + `livekit.chat.zabastx.pro`, both vars in the VPS `.env` +
+    the URL line, `docker compose up -d --build caddy`, then confirm cert issuance, WS connect to
+    the .pro signaling name, login and a voice call on `https://chat.zabastx.pro`; record the result
+    in [progress/verification.md](progress/verification.md).
