@@ -39,7 +39,7 @@ services:
       retries: 10
 
   livekit:
-    image: livekit/livekit-server:v1.13.2
+    image: livekit/livekit-server:v1.14.1
     container_name: voicechat-livekit
     restart: unless-stopped
     # host.docker.internal lets LiveKit deliver webhooks to the host dev server.
